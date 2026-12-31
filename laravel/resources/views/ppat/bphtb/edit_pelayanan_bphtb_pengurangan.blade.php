@@ -1,0 +1,857 @@
+@extends('layouts.homebsbppat')
+@section('title')
+<div class="row clearfix">
+    <div class="col-md-12 m-b-0">
+        <h1 class="font-20">Formulir Tambah Permohonan Pelayanan</h1>
+    </div>
+</div>
+@endsection
+
+@section('content')
+<div class="row clearfix">
+    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+        <div class="card">
+            <div class="body">
+                <h3 style="text-align: center; font-size: 25px; padding-bottom: 50px;">PEMERINTAH PROPINSI DAERAH KHUSUS IBUKOTA JAKARTA<br>
+                    BADAN PENDAPATAN DAERAH <br>
+                    <span style="font-size: 19px; margin-top: 10px; display: inline-block;">BADAN PENDAPATAN DAERAH PROVINSI DKI JAKARTA</span>
+                </h3>
+                <h4 style="text-align: center;">Nomor Pelayanan : {{ $nopel }}
+                    <span style="text-align: center; font-size: 18px; margin-top: 10px; display: inline-block;" name="no_pelayanan" id="no_pelayanan"></span>
+                
+                </h4>
+                <hr>
+                <form action="{{url('ppat/pelayanan/edit_pelayanan/pengurangan')}}" method="post" enctype="multipart/form-data" id="form-pelayanan">
+                    @csrf<div>
+  
+                <div class="row">
+                    <div class="col-md-2">
+                        <label for="">Tanggal Pelayanan</label>
+                    </div>
+                    <div class="col-md-4">
+                        <input type="date" class="form-control" id="tgl_pelayanan" name="tgl_pelayanan" readonly>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-2">
+                        <label for="">Jenis Pajak <span class="col-red">*</span></label>
+                    </div>
+                    <div class="col-md-4">
+                            <select name="jenispajakid" class="form-control" id="jenispajakid"  >
+                                <option selected value="11">BEA PEROLEHAN HAK ATAS TANAH DAN BANGUNAN</option>
+                            </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-2">
+                        <label for="">Jenis Pelayanan <span class="col-red">*</span></label>
+                    </div>
+                    <div class="col-md-4">
+                        {!! Form::select('jenis_pelayanan', $jenis_pelayanan, null, ['class' => 'form-control', 'id' => 'pelayananid', 'name' => 'pelayananid']) !!}
+
+                        <!-- <select name="pelayananid" class="form-control" id="pelayananid">
+                            <option selected value="11001">OBJEK BARU / VALIDASI SSPD BPHTB</option>
+                        </select> -->
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-2">
+                        <label for="">Jenis Sub Pelayanan <span class="col-red">*</span></label>
+                    </div>
+                    <div class="col-md-4">
+                        {!! Form::select('jenis_pelayanan_detail', $jenis_pelayanan_detail, null, ['class' => 'form-control', 'id' => 'pelayanansubid', 'name' => 'pelayanansubid']) !!}
+
+                        <!-- <select class="form-control" name="pelayanansubid" id="pelayanansubid">
+                            <option value="1100101">OBJEK BARU / VALIDASI SSPD BPHTB BUKAN OBJEK TERHUTANG</option>
+                            <option value="1100100">OBJEK BARU / VALIDASI SSPD BPHTB</option>
+                        </select> -->
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-2">
+                        <label for="">Jenis Permohonan</label>
+                    </div>
+                    <div class="col-md-4">
+                        <select class="form-control" name="jenis_permohonan" id="jenis_permohonan">
+                            <option selected value="14003001">INDIVIDU</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-2">
+                        <label for="">Tanggal Permohonan <span class="col-red">*</span></label>
+                    </div>
+                    <div class="col-md-4">
+                        <input type="date" class="form-control" id="tgl_permohonan" name="tgl_permohonan" readonly>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-2">
+                        <label for="">Catatan</label>
+                    </div>
+                    <div class="col-md-4">
+                        <textarea class="form-control" id="catatan" rows="4" name="catatan" readonly><?php echo htmlspecialchars($tmp_reg->catatan_pelayanan); ?></textarea>
+                    </div>
+                </div>
+                <hr>
+
+                </div>
+                    <div>
+                        <h4>Subjek Pajak :</h4>
+                        <br>
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label class="form-label nik">NIK <span class="col-red">*</span></label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" id="cek_nik_wp" name="cek_nik_wp" onKeyPress="return isNumberKey(event);" required readonly>
+                                <img src="{{asset('images/loads.gif')}}" id="loadnik_wp" style="display: none;">
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                    <button class="btn btn-primary waves-effect" type="button" onclick="checkIdentitasWP('cek_nik_wp');">CARI</button>
+                                </div>
+                            </div>
+                        </div>
+    
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label for="">Nama</label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" id="nama_subjek" name="nama_subjek" readonly>
+                            </div>
+                        </div>
+    
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label for="">Alamat</label>
+                            </div>
+                            <div class="col-md-4">
+                                <textarea class="form-control" id="alamat_subjek" rows="4" name="alamat_subjek" readonly></textarea>
+                            </div>
+                        </div>
+                        <hr>
+                    </div>
+
+                    <div>
+                        <h4>Objek Pajak :</h4>
+                        <br>
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label for="">NOP PBB</label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" id="nop_pbb" name="nop_pbb" readonly readonly>
+                            </div>
+                        </div>
+                        <input type="number" id="id_npwpd" name="id_npwpd" hidden="true">
+                        <input type="number" value="{{ $nopel }}" id="nopel" name="nopel" hidden="true">
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label for="">Nama</label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" id="nama_objek" name="nama_objek" readonly>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label for="">Kawasan</label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" id="kawasan_objek" name="kawasan_objek" readonly>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label for="">Jalan</label>
+                            </div>
+                            <div class="col-md-6">
+                                <textarea class="form-control" id="jalan_objek" rows="2" name="jalan_objek" readonly></textarea>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label for=""></label>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-1" style="text-align: right;">
+                                    <label for="">Blok/No</label>
+                                </div>
+                                <div class="col-md-1">
+                                    <input type="text" class="form-control" id="blok_objek" name="blok_objek" readonly>
+                                </div>
+                                <div class="col-md-1" style="text-align: right;">
+                                    <label for="">RT</label>
+                                </div>
+                                <div class="col-md-1">
+                                    <input type="text" class="form-control" id="rt_objek" name="rt_objek" readonly>
+                                </div>
+                                <div class="col-md-1" style="text-align: right;">
+                                    <label for="">RW</label>
+                                </div>
+                                <div class="col-md-1">
+                                    <input type="text" class="form-control" id="rw_objek" name="rw_objek" readonly>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label for="">Kota</label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" id="kota_objek" rows="2" name="kota_objek" readonly>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label for="">Kecamatan</label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" id="kecamatan_objek" rows="2" name="kecamatan_objek" readonly>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label for="">Kelurahan</label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" id="kelurahan_objek" rows="2" name="kelurahan_objek" readonly>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label for="">NOPD</label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" id="nopd_objek" rows="2" name="nopd_objek" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    <hr>
+
+                      <!-- Akta & Hak -->
+                    <div>
+                        <div class="row">
+                            <label class="col-md-12 control-label">
+                                <h4>Akta & Hak</h4>
+                            </label>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <label class="form-label">Jenis Akta <span class="col-red">*</span></label>
+                                    </div>
+                                    <div class="col-md-8">
+                                    <select class="form-control" id="jenis_akta" name="jenis_akta" required onchange="selectedJenisAkta()" readonly>
+                                        <option selected value="{{ $dtakta->id_akta }}" >{{ $dtakta->nm_lookup }}</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <label class="form-label tanggal_akta">Tanggal Akta <span class="col-red">*</span></label>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <input type="text" class="form-control tanggal_akta" name="tanggal_akta" id="tanggal_akta" value="{{ $dtakta->tgl_terima_akta }}" required readonly>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <label class="form-label nomor_akta">Nomor Akta <span class="col-red">*</span></label>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <input type="text" class="form-control" name="nomor_akta" id="nomor_akta" value="{{ $dtakta->no_akta }}" required readonly>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <label class="form-label">Jenis Surat Hak <span class="col-red">*</span></label>
+                                    </div>
+                                    <div class="col-md-8">
+                                    <select class="form-control" id="jenis_hak" name="jenis_hak" required>
+                                        <option selected value="{{ $dtsertifikat->id_sertipikat }}" >{{ $dtsertifikat->nm_lookup }}</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <label class="form-label tanggal_surat_hak">Tanggal Surat Hak <span class="col-red">*</span></label>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <input type="text" class="form-control tanggal_surat_hak" name="tanggal_surat_hak" id="tanggal_surat_hak" value="{{ $dtakta->tgl_sertipikat }}" required readonly>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <label class="form-label nomor_surat_hak">Nomor Surat Hak <span class="col-red">*</span></label>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <input type="text" class="form-control" name="nomor_surat_hak" id="nomor_surat_hak" value="{{ $dtakta->no_sertipikat }}" required readonly>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label class="form-label tgl_diterima_hak">Tanggal Diterimanya Akta Pemberian Hak </label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="date" class="form-control" name="tgl_diterima_hak" id="tgl_diterima_hak">
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div>
+                        <label class="control-label">
+                            <h3>PPAT</h3>
+                        </label>
+
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label class="form-label nik_ppat">NIK PPAT</label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" value="{{ $user->nik }}" name="nik_ppat" id="nik_ppat" readonly>
+                                </div>
+                            </div>
+
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label class="form-label npwp_ppat">NPWP PPAT</label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" value="{{ $user->npwp }}" name="npwp_ppat" id="npwp_ppat" readonly>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label class="form-label nama_ppat">Nama PPAT</label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" value="{{ $user->nama }}" name="nama_ppat" id="nama_ppat" readonly>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div>
+                        <div class="row">
+                            <label class="col-md-12 control-label">
+                                <h4>Detil Pembayaran</h4>
+                            </label>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label for="">Jenis Setoran <span class="col-red">*</span></label>
+                            </div>
+                            <div class="col-md-4">
+                                <select class="form-control" name="jenis_setoran_detail" id="jenis_setoran_detail">
+                                    <option value="1">PERHITUNGAN WAJIB PAJAK</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label for="">Nomor NTPD Bayar <span class="col-red">*</span></label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" value="{{ $detailpembayaran->nopd }}" id="nomor_ntpd" name="nomor_ntpd" readonly> 
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label class="form-label">Tanggal Bayar <span class="col-red">*</span></label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" value="{{ $detailpembayaran->tgl_pembayaran }}" name="tgl_bayar" id="tgl_bayar" readonly>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label for="">Tempat bayar <span class="col-red">*</span></label>
+                            </div>
+                            <div class="col-md-4">
+                                <select class="form-control" name="tempat_bayar" id="tempat_bayar" readonly>
+                                    <option value="{{ $tempat_pembayaran->id_param }}">{{ $tempat_pembayaran->nm_lookup }}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label for="">Total Pembayaran <span class="col-red">*</span></label>
+                            </div>
+                            <div class="col-md-4">
+                                <table style="width:500px">
+                                    <tr>
+                                        <td>
+                                            <div class="input-group">
+                                                <span class="input-group-addon">
+                                                    Rp. 
+                                                </span>
+                                                <div class="form-line">
+                                                    <input type="text" class="form-control formattedNumberField" name="pokok" value="{{ $detailpembayaran->jml_yg_dibayar }}" id="total_pembayaran" readonly>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label for="">Pokok <span class="col-red">*</span></label>
+                            </div>
+                            <div class="col-md-4">
+                                <table style="width:500px">
+                                    <tr>
+                                        <td>
+                                            <div class="input-group">
+                                                <span class="input-group-addon">
+                                                    Rp. 
+                                                </span>
+                                                <div class="form-line">
+                                                    <input type="text" class="form-control formattedNumberField" name="pokok" value="{{ $detailpembayaran->jml_pokok }}" id="pokok" readonly>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label for="">Sanksi <span class="col-red">*</span></label>
+                            </div>
+                            <div class="col-md-4">
+                                <table style="width:500px">
+                                    <tr>
+                                        <td>
+                                            <div class="input-group">
+                                                <span class="input-group-addon">
+                                                    Rp. 
+                                                </span>
+                                                <div class="form-line">
+                                                    <input type="text" class="form-control formattedNumberField" name="denda" value="{{ $detailpembayaran->jml_sanksi }}" id="denda" readonly>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label for="">Denda <span class="col-red">*</span></label>
+                            </div>
+                            <div class="col-md-4">
+                                <table style="width:500px">
+                                    <tr>
+                                        <td>
+                                            <div class="input-group">
+                                                <span class="input-group-addon">
+                                                    Rp. 
+                                                </span>
+                                                <div class="form-line">
+                                                    <input type="text" class="form-control formattedNumberField" name="sanksi" value="{{ $detailpembayaran->jml_denda }}" id="sanksi" readonly>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label for="">Bunga <span class="col-red">*</span></label>
+                            </div>
+                            <div class="col-md-4">
+                                <table style="width:500px">
+                                    <tr>
+                                        <td>
+                                            <div class="input-group">
+                                                <span class="input-group-addon">
+                                                    Rp. 
+                                                </span>
+                                                <div class="form-line">
+                                                    <input type="text" class="form-control formattedNumberField" name="bunga" value="{{ $detailpembayaran->jml_bunga }}" id="bunga" readonly>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="text" id="id_nopd" name="id_nopd" value="{{$id_nopd}}" style="display:none">
+                    <hr>
+                    <h4>DOKUMEN PENDUKUNG</h4>
+                    <h5><span class="col-red">Perhatian :</span><h5>
+                    <i>
+                    <div>* File yang di input tidak boleh lebih dari 3MB</div>
+                    <div>* File yang di input harus berformat (JPG, JPEG, PNG, PDF)</div></i>
+                    <br>
+                    <div id="dokumen"></div>
+
+                    <a href="/wp/pelayanan" class="btn btn-lg bg-red waves-effect">Kembali</a>
+                    <input id="submit" type="submit" class="btn btn-lg bg-blue waves-effect pull-right" value="Simpan">
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loader Modal -->
+<div class="modal fade" id="modal-loader" role="dialog">
+    <div class="modal-dialog modal-sm" role="document" style="padding-top: 15%;">
+        <div class="modal-content">
+            <div class="modal-body text-center">
+                <img src="{{asset('images/loader.gif')}}"><br>
+                Mohon Menunggu.. <br>
+                Sedang Mengunggah Dokumen dan Menyimpan Data..
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert Hack -->
+<div class="modal fade" id="modal-alert" role="dialog">
+    <div class="modal-dialog modal-sm" role="document" style="padding-top: 15%;">
+        <div class="modal-content">
+            <div class="modal-body text-center">
+                <img src="{{asset('images/warning.png')}}"><br>
+                <h3>Perhatian!</h3>
+                <p>"Kolom bertanda (<span class="col-red">*</span>) harus diisi!"</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn bg-red col-white btn-link waves-effect" data-dismiss="modal">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@push('style')
+<!-- Bootstrap Select Css -->
+<link href="{{ asset('template/adminbsb/plugins/bootstrap-select/css/bootstrap-select.css') }}" rel="stylesheet" />
+<!-- DateTime Picker -->
+<link href="{{asset('template/adminbsb')}}/plugins/bootstrap-material-datetimepicker/css/bootstrap-material-datetimepicker.css" rel="stylesheet">
+@endpush
+
+
+@push('script')
+<!-- Input Mask Plugin Js -->
+<script src="{{asset('template/adminbsb')}}/plugins/jquery-inputmask/jquery.inputmask.bundle.js"></script>
+<!-- Select Plugin Js -->
+<script src="{{ asset('template/adminbsb/plugins/bootstrap-select/js/bootstrap-select.js') }}"></script>
+<!-- Validation Plugin Js -->
+<script src="{{asset('template/adminbsb')}}/plugins/jquery-validation/jquery.validate.js"></script>
+<script src="{{ asset('template/adminbsb/plugins/jquery-validation/localization/messages_id.js') }}"></script>
+<!-- Moment Plugin JS -->
+<script src="{{asset('template/adminbsb')}}/plugins/momentjs/moment.js"></script>
+<!-- DateTime Picker -->
+<script src="{{asset('template/adminbsb')}}/plugins/bootstrap-material-datetimepicker/js/bootstrap-material-datetimepicker.js"></script>
+<!-- Validation Plugin Js -->
+<script src="{{asset('template/adminbsb')}}/plugins/jquery-validation/jquery.validate.js"></script>
+<script src="{{ asset('template/adminbsb/plugins/jquery-validation/localization/messages_id.js') }}"></script>
+<script type="text/javascript">
+var datphp = '<?= json_encode($ref_hak) ?>'
+
+$('#nikpemohon').inputmask('9999999999999999');
+$('#npwppemohon').inputmask('99.999.999.9-999.999', { placeholder: '__.___.___._-___.___' });
+
+
+$(document).ready(function() {
+    document.getElementById('tgl_pelayanan').value = moment().format('YYYY-MM-DD');
+    document.getElementById('tgl_permohonan').value = moment().format('YYYY-MM-DD');
+})
+
+
+    function jenis_pajak_change_handler(obj) {
+        $.ajax({
+            type: 'GET',
+            dataType: 'json',
+            url: `{{ url('wp/get_list_layanan/${obj.value}') }}`,
+            success: function(data) {
+                
+                let pelayananDropdown = $("#pelayananid");
+                $('#data-pendukung').empty(); //bersihin html jenis dokumen
+                
+                pelayananDropdown.empty();
+                pelayananDropdown.selectpicker('refresh');
+                
+                pelayananDropdown.append($("<option />").val("").text("Objek Baru"));
+                //var y= $("#pelayananid").val();
+                //alert(y);
+                data.map((pelayanan) => {
+                    pelayananDropdown.append($("<option />").val(pelayanan.id_jns_pajak+'|'+pelayanan.urut+'|'+pelayanan.id_jns_pelayanan).text(pelayanan.nama));
+                });
+                pelayananDropdown.selectpicker('refresh');
+                jenis_pelayanan_change_handler_new(obj);
+            },
+            error: function(err) {
+                swal("Oops", `Gagal mengambil data jenis layanan: ${err.responseJSON.message}`, 'error');
+            }
+        });
+        reset_data_pendukung();
+    }
+
+    function jenis_pelayanan_change_handler_new(obj) {
+        $.ajax({
+            type: 'GET',
+            dataType: 'json',
+            url: `{{ url('wp/pelayanan/get_list_sub_layanan/${obj.value}') }}`,
+            success: function(data) {
+                let pelayananDropdown = $("#pelayanansubid");
+                pelayananDropdown.selectpicker('refresh');
+
+                pelayananDropdown.empty();
+                
+                pelayananDropdown.append($("<option />").val("").text("--- Pilih Sub Jenis Pelayanan ---"));
+                
+                data.map((pelayanan) => {
+                     pelayananDropdown.append($("<option />").val(pelayanan.id_jns_pelayanan+'|'+pelayanan.urut_detail_pelayanan+'|'+pelayanan.id_jns_pajak+'|'+pelayanan.urut+'|'+pelayanan.id_jns_pelayanan_det).text(pelayanan.nm_pelayanan_detail));
+                });
+                pelayananDropdown.selectpicker('refresh');
+            },
+            error: function(err) {
+                swal("Oops", `Gagal mengambil data jenis Sub layanan: ${err.responseJSON.message}`, 'error');
+            }
+        });
+        reset_data_pendukung();
+    }
+
+    // $('#pelayanansubid').on('change', function(e){
+    //     let detail = parseInt(this.value.substr(this.value.length-1, this.value.length))
+    //     console.log(detail);
+    //     jenis_sub_pelayanan_change_handler_new(detail);
+    // });
+
+    $(document).ready(function() {
+        var req = 0;
+        var pelayanan = {{$pelayanan}}
+        var id_nopd = {{$id_nopd}}
+        $.ajax({
+            type: 'GET',
+            dataType: 'json',
+            url: `get_list_dokumen_coretax?pelayanan=${pelayanan}&detail=${req}&id=${id_nopd}`,
+            success: function(data) {
+                $('#dokumen').html(data.html);
+            },
+            error: function(err) {
+                swal("Oops", `Gagal mengambil data document pendukung: ${err.responseJSON.message}`, 'error');
+            }
+        })
+    })
+
+    $('#pelayanansubid').on('change', function(e){
+        var req = this.value.substr(this.value.length-1, this.value.length);
+        var pelayanan = {{$pelayanan}}
+        var id_nopd = {{$id_nopd}}
+        $.ajax({
+            type: 'GET',
+            dataType: 'json',
+            url: `get_list_dokumen_coretax?pelayanan=${pelayanan}&detail=${req}&id=${id_nopd}`,
+            success: function(data) {
+                $('#dokumen').html(data.html);
+            },
+            error: function(err) {
+                swal("Oops", `Gagal mengambil data document pendukung: ${err.responseJSON.message}`, 'error');
+            }
+        });
+    })
+
+    function reset_data_pendukung() {
+        // reset to default, just in case user update the list again
+        $("#metode-data-pendukung-id").val("0").change();
+        $('#data-pendukung').empty();
+    }
+
+    // Old Change jenis_pelayananan    
+    function jenis_pelayanan_change_handler(obj) {
+        // enable dropdown
+        $('#metode-data-pendukung-id').removeAttr('disabled');
+        selectedSubPelayanan = obj.value;
+        reset_data_pendukung();
+    }
+
+    function upload_dokumen(id) {
+        $('#dokumen'+id).trigger('click');
+        $('#dokumen'+id).change(function() {
+            readURL(this, id)
+        })
+    }
+
+    function isImage(ext) {
+        switch (ext.toLowerCase()) {
+        case 'jpg':
+        case 'jpeg':
+        // case 'gif':
+        // case 'bmp':
+        case 'png':
+        case 'pdf':
+        // case 'xls':
+        // case 'xlsx':
+            //etc
+            return true;
+        }
+        return false;
+    }
+
+    function readURL(input, id) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                filename = $('#dokumen'+id).val();
+                var parts = filename.split('.');
+                var ext = parts[parts.length - 1];
+                if (!isImage(ext)) {
+                    swal("Perhatian", "File yang di input tidak sesuai ketentuan (JPG, JPEG, PNG, PDF).", "error");
+                    $('#dokumen'+id).val('');
+                    $('#dokumen_photo'+id).attr('src', "{{asset('images/no-image.jpg')}}");
+                    $('#filename_dokumen'+id).html('');
+                } else {
+                    if (input.files[0].size > 3145728) {
+                        swal("Perhatian", "File yang di input tidak boleh lebih dari 3MB.", "error");
+                    } else {
+                        if (ext == 'xls' || ext == 'xlsx') {
+                            $('#dokumen_photo'+id).attr('src', "{{asset('images/excel.png')}}");
+                        } else if (ext == 'pdf') {
+                            $('#dokumen_photo'+id).attr('src', "{{asset('images/pdf.png')}}");
+                        } else {
+                            $('#dokumen_photo'+id).attr('src', e.target.result);
+                        }
+                        filename = $('#dokumen'+id).val();
+                        $('#filename_dokumen'+id).html(filename);
+                    }
+                }
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+   
+$(document).ready(function() {
+    $('#cek_nik_wp').val("{{ $data_tmp->npwpd_new }}");
+    $('#nama_subjek').val("{{ $data_tmp->nama }}");
+    $('#nama_objek').val("{{ $data_tmp->nama_op }}");
+    $('#kawasan_objek').val("{{ $data_tmp->kawasan }}");
+    $('#alamat_subjek').val("{{ str_replace("\r\n", "", $data_tmp->alamat) }}");
+    $('#nomor_ntpd').val("{{ $generate_ntpd }}");
+    $('#jalan_objek').val("{{ $data_tmp->jalan }}");
+    $('#blok_objek').val("{{ $data_tmp->blok_no }}");
+    $('#rt_objek').val("{{ $data_tmp->rt }}");
+    $('#rw_objek').val("{{ $data_tmp->rw }}");
+    $('#kota_objek').val("{{ $data_tmp->kota }}");
+    $('#kecamatan_objek').val("{{ $data_tmp->kecamatan }}");
+    $('#kelurahan_objek').val("{{ $data_tmp->kelurahan }}");
+    $('#nopd_objek').val("{{ $data_tmp->nopd }}");
+    $('#nop_pbb').val("{{ $data_tmp->nop_pbb }}");
+    $('#id_npwpd').val("{{ $data_tmp->id_npwpd }}")
+    $('select').selectpicker()
+})
+
+function checkIdentitasWP(jenis) {
+
+let type = ''
+let id_no = '';
+
+if (jenis == "cek_nik_wp") {
+    type = 'nik'
+    id_no = $('#cek_nik_wp').val()
+} else {
+    type = 'npwp'
+    id_no = $('#cek_npwp_badan').val()
+}
+
+$('#loadnik_wp').show()
+$.ajax({
+    url: "{{url('checkDataPenjual')}}",
+    data: {
+        _token: '{{ csrf_token() }}',
+         id: id_no,
+         type: type,
+         },
+    type: 'GET',
+    dataType: 'json',
+    success: function(data) {
+        $('#loadnik_wp').hide();
+
+        console.log(data);
+        if(jenis == "cek_nik_wp") {
+            if(data.valid) {
+                let alamat_lengkap = data.alamat + " RT/RW " + data.rt +"/"+ data.rw + " " + "Kec. " + data.kecamatan + " " + "Kel. " + data.kelurahan +" "+ data.kabkot +" "+ data.provinsi
+                $('#nama_subjek').val(data.nama);
+                $('#alamat_subjek').val(alamat_lengkap);
+           
+            } else {
+                swal(data.message, "", "error");
+            }
+        }
+        
+    },
+    error: function(data) {
+        $('#loadwp-'+type).hide();
+        console.log(data);
+    }
+});
+}
+
+function getDataHak(data) {
+    $('#jenis_hak').empty();
+    $('#jenis_hak').selectpicker('refresh')
+    if (data == "11002009") {
+        $("#jenis_hak").append(`<option value="11004015"> Surat Keputusan Pemberian Hak dari BPN (SK Kantor Pertanahan)</option>`)
+        // var optVal = '11004015'
+        // var optTxt = 'Surat Keputusan Pemberian Hak dari BPN (SK Kantor Pertanahan)'
+        // $('#jenis_hak').prepend(new Option(optTxt, optVal))
+    } else {
+        var jsonParsed = JSON.parse(datphp)
+        for (var i = 0; i < jsonParsed.length; i++) {
+            if(jsonParsed[i].id_param != "11004015"){
+                $('#jenis_hak').append(`<option value="` + jsonParsed[i].id_param + `">` + jsonParsed[i].nm_lookup + `</option>`)
+            }
+        }
+    }
+    $('#jenis_hak').selectpicker('refresh')
+}
+
+function selectedJenisAkta() {
+    var jenis_akta = $('#jenis_akta').val()
+    getDataHak(jenis_akta)
+}
+
+$(function() {
+        $('#form-pelayanan').validate({
+            ignore: [],
+            highlight: function (input) {
+                console.log(input);
+                $(input).parents('.form-line').addClass('error');
+            },
+            unhighlight: function (input) {
+                $(input).parents('.form-line').removeClass('error');
+            },
+            errorPlacement: function (error, element) {
+                $(element).parents('.input-group').append(error);
+                $(element).parents('.form-group').append(error);
+            },
+            invalidHandler: function(event, validator) {
+                $('#modal-alert').modal('show');
+            }
+        });
+    });
+
+</script>
+@endpush

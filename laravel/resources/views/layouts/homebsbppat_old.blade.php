@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+    <title>Pajak Online Jakarta | Badan Pendapatan Daerah - DKI Jakarta</title>
+    <!-- Favicon-->
+    <link rel="icon" href="{{asset('images/icon.png')}}" type="image/x-icon">
+
+    <!-- Google Fonts -->
+    {{-- <link href="https://fonts.googleapis.com/css?family=Roboto:400,700&subset=latin,cyrillic-ext" rel="stylesheet" type="text/css"> --}}
+    <!-- <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" type="text/css"> -->
+    <link href="{{asset('ext')}}/materialicon/material-icons.css" rel="stylesheet">
+    <link href="{{asset('ext')}}/font/roboto/roboto.css" rel="stylesheet">
+    <!-- Bootstrap Core Css -->
+    <link href="{{asset('template/adminbsb')}}/plugins/bootstrap/css/bootstrap.css" rel="stylesheet">
+
+    <!-- Waves Effect Css -->
+    <link href="{{asset('template/adminbsb')}}/plugins/node-waves/waves.css" rel="stylesheet" />
+
+    <!-- Animation Css -->
+    <link href="{{asset('template/adminbsb')}}/plugins/animate-css/animate.css" rel="stylesheet" />
+
+    <!-- Morris Chart Css-->
+    <link href="{{asset('template/adminbsb')}}/plugins/morrisjs/morris.css" rel="stylesheet" />
+
+    <!-- Sweetalert Css -->
+    <link href="{{ asset('template/adminbsb/plugins/sweetalert/sweetalert.css') }}" rel="stylesheet" />
+    @stack('style')
+
+    <!-- Font Css -->
+    <link href="{{asset('ext/font')}}/font.css" rel="stylesheet">
+
+    <!-- Custom Css -->
+    <link href="{{asset('template/adminbsb')}}/css/style.css" rel="stylesheet">
+
+    <!-- AdminBSB Themes. You can choose a theme from css/themes instead of get all themes -->
+    <link href="{{asset('template/adminbsb')}}/css/themes/all-themes.css" rel="stylesheet" />
+</head>
+
+<body class="theme-red" style="background-image: url({{asset('images/login.png')}});
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;">
+    <!-- Page Loader -->
+    <div class="page-loader-wrapper">
+        <div class="loader">
+            <div class="preloader">
+                <div class="spinner-layer pl-red">
+                    <div class="circle-clipper left">
+                        <div class="circle"></div>
+                    </div>
+                    <div class="circle-clipper right">
+                        <div class="circle"></div>
+                    </div>
+                </div>
+            </div>
+            <p>Tunggu Sebentar...</p>
+        </div>
+    </div>
+    <!-- #END# Page Loader -->
+    <!-- Overlay For Sidebars -->
+    <div class="overlay"></div>
+    <!-- #END# Overlay For Sidebars -->
+    <!-- Top Bar -->
+    <nav class="navbar bg-white">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <a href="javascript:void(0);" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar-collapse" aria-expanded="false"></a>
+                <a href="javascript:void(0);" class="bars"></a>
+                <a class="navbar-brand col-blue-grey" href="{{url('/ppat')}}">
+                <img src="{{ asset('assets/LOGO BAPENDA-01.png') }}" style="height:35px;margin-top:-10px;display:inline-block;" alt="Logo" id="fit_logo" />
+                eBPHTB | Badan Pendapatan Daerah - DKI Jakarta</a>
+            </div>
+        </div>
+    </nav>
+    <!-- #Top Bar -->
+    <section>
+        <!-- Left Sidebar -->
+        <aside id="leftsidebar" class="sidebar">
+            <!-- User Info -->
+            <div class="user-info" style="background-image: url('{{asset('images/poster.jpg')}}');">
+                <div class="image">
+                    <img src="{{asset('template/adminbsb')}}/images/user.png" width="48" height="48" alt="User" id="fit_profile_photo" />
+                </div>
+                <div class="info-container">
+                    <?php
+                        $user = Auth::User();
+                    ?>
+                    <div class="name" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="text-shadow: 2px 2px 2px black;">{{$user->nama_bpn}}</div>
+                    <div class="email" style="text-shadow: 2px 2px 2px black;">{{$user->alamatemail}}</div>
+                    <div class="btn-group user-helper-dropdown">
+                        <i class="material-icons" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">keyboard_arrow_down</i>
+                        <ul class="dropdown-menu pull-right">
+                            <li><a href="javascript:void(0);"><i class="material-icons">person</i>Profile</a></li>
+                            <li role="seperator" class="divider"></li>
+                            <li>
+                                <a href="javascript:void(0);" onclick="if(confirm('Yakin mau keluar Aplikasi?')) { event.preventDefault();
+                            document.getElementById('logout-form').submit(); }"><i class="material-icons">input</i>Sign Out
+                                </a>
+                                <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+                                    @csrf
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <!-- #User Info -->
+            <?php
+            $home_active = request()->is('ppat') ? ' class="active"' : '';
+            $op_active = request()->segment(2) == 'objekpajak' ? ' class="active"' : '';
+            $pb_active = request()->segment(2) == 'pembayaran' ? ' class="active"' : '';
+            $lb_active = request()->segment(2) == 'laporan' ? ' class="active"' : '';
+            ?>
+            <!-- Menu -->
+            <div class="menu">
+                <ul class="list">
+                    <li class="header">MAIN NAVIGATION</li>
+                    <li<?=$home_active?>>
+                        <a href="{{url('ppat')}}">
+                            <i class="material-icons">home</i>
+                            <span>Beranda</span>
+                        </a>
+                    </li>
+                    <li<?=$op_active?>>
+                        <a href="{{url('ppat/objekpajak/bphtb')}}">
+                            <i class="material-icons">swap_calls</i>
+                            <span>Pajak BPHTB</span>
+                        </a>
+                    </li>
+                    <li<?=$pb_active?>>
+                        <a href="{{ url('ppat/pembayaran/bphtb') }}">
+                            <i class="material-icons">assignment</i>
+                            <span>Pembayaran</span>
+                        </a>
+                    </li>
+                    <li<?=$lb_active?>>
+                        <a href="{{ url('ppat/laporan/bphtb') }}">
+                            <i class="material-icons">description</i>
+                            <span>Laporan</span>
+                        </a>
+                    </li><!--
+                    <li>
+                        <a href="pages/changelogs.html">
+                            <i class="material-icons">view_list</i>
+                            <span>Pelaporan</span>
+                        </a>
+                    </li> -->
+                </ul>
+            </div>
+            <!-- #Menu -->
+            <!-- Footer -->
+            <div class="legal">
+                <div class="copyright">
+                    &copy; 2019 <a href="javascript:void(0);">Bapenda</a>.
+                </div>
+                <div class="version">
+                    <b>Version: </b> 1.0
+                </div>
+            </div>
+            <!-- #Footer -->
+        </aside>
+        <!-- #END# Left Sidebar -->
+        <!-- Right Sidebar -->
+        <aside id="rightsidebar" class="right-sidebar">
+            <ul class="nav nav-tabs tab-nav-right" role="tablist">
+                <li role="presentation" class="active"><a href="#skins" data-toggle="tab">SKINS</a></li>
+                <li role="presentation"><a href="#settings" data-toggle="tab">SETTINGS</a></li>
+            </ul>
+            <div class="tab-content">
+                <div role="tabpanel" class="tab-pane fade in active in active" id="skins">
+                    <ul class="demo-choose-skin">
+                        <li data-theme="red" class="active">
+                            <div class="red"></div>
+                            <span>Red</span>
+                        </li>
+                        <li data-theme="pink">
+                            <div class="pink"></div>
+                            <span>Pink</span>
+                        </li>
+                        <li data-theme="purple">
+                            <div class="purple"></div>
+                            <span>Purple</span>
+                        </li>
+                        <li data-theme="deep-purple">
+                            <div class="deep-purple"></div>
+                            <span>Deep Purple</span>
+                        </li>
+                        <li data-theme="indigo">
+                            <div class="indigo"></div>
+                            <span>Indigo</span>
+                        </li>
+                        <li data-theme="blue">
+                            <div class="blue"></div>
+                            <span>Blue</span>
+                        </li>
+                        <li data-theme="light-blue">
+                            <div class="light-blue"></div>
+                            <span>Light Blue</span>
+                        </li>
+                        <li data-theme="cyan">
+                            <div class="cyan"></div>
+                            <span>Cyan</span>
+                        </li>
+                        <li data-theme="teal">
+                            <div class="teal"></div>
+                            <span>Teal</span>
+                        </li>
+                        <li data-theme="green">
+                            <div class="green"></div>
+                            <span>Green</span>
+                        </li>
+                        <li data-theme="light-green">
+                            <div class="light-green"></div>
+                            <span>Light Green</span>
+                        </li>
+                        <li data-theme="lime">
+                            <div class="lime"></div>
+                            <span>Lime</span>
+                        </li>
+                        <li data-theme="yellow">
+                            <div class="yellow"></div>
+                            <span>Yellow</span>
+                        </li>
+                        <li data-theme="amber">
+                            <div class="amber"></div>
+                            <span>Amber</span>
+                        </li>
+                        <li data-theme="orange">
+                            <div class="orange"></div>
+                            <span>Orange</span>
+                        </li>
+                        <li data-theme="deep-orange">
+                            <div class="deep-orange"></div>
+                            <span>Deep Orange</span>
+                        </li>
+                        <li data-theme="brown">
+                            <div class="brown"></div>
+                            <span>Brown</span>
+                        </li>
+                        <li data-theme="grey">
+                            <div class="grey"></div>
+                            <span>Grey</span>
+                        </li>
+                        <li data-theme="blue-grey">
+                            <div class="blue-grey"></div>
+                            <span>Blue Grey</span>
+                        </li>
+                        <li data-theme="black">
+                            <div class="black"></div>
+                            <span>Black</span>
+                        </li>
+                    </ul>
+                </div>
+                <div role="tabpanel" class="tab-pane fade" id="settings">
+                    <div class="demo-settings">
+                        <p>GENERAL SETTINGS</p>
+                        <ul class="setting-list">
+                            <li>
+                                <span>Report Panel Usage</span>
+                                <div class="switch">
+                                    <label><input type="checkbox" checked><span class="lever"></span></label>
+                                </div>
+                            </li>
+                            <li>
+                                <span>Email Redirect</span>
+                                <div class="switch">
+                                    <label><input type="checkbox"><span class="lever"></span></label>
+                                </div>
+                            </li>
+                        </ul>
+                        <p>SYSTEM SETTINGS</p>
+                        <ul class="setting-list">
+                            <li>
+                                <span>Notifications</span>
+                                <div class="switch">
+                                    <label><input type="checkbox" checked><span class="lever"></span></label>
+                                </div>
+                            </li>
+                            <li>
+                                <span>Auto Updates</span>
+                                <div class="switch">
+                                    <label><input type="checkbox" checked><span class="lever"></span></label>
+                                </div>
+                            </li>
+                        </ul>
+                        <p>ACCOUNT SETTINGS</p>
+                        <ul class="setting-list">
+                            <li>
+                                <span>Offline</span>
+                                <div class="switch">
+                                    <label><input type="checkbox"><span class="lever"></span></label>
+                                </div>
+                            </li>
+                            <li>
+                                <span>Location Permission</span>
+                                <div class="switch">
+                                    <label><input type="checkbox" checked><span class="lever"></span></label>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        <!-- #END# Right Sidebar -->
+    </section>
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="block-header">
+                <h2>@yield('title')</h2>
+            </div>
+            @yield('content')
+        </div>
+    </section>
+
+    <!-- Jquery Core Js -->
+    <script src="{{asset('template/adminbsb')}}/plugins/jquery/jquery.min.js"></script>
+
+    <!-- Bootstrap Core Js -->
+    <script src="{{asset('template/adminbsb')}}/plugins/bootstrap/js/bootstrap.js"></script>
+
+    <!-- Slimscroll Plugin Js -->
+    <script src="{{asset('template/adminbsb')}}/plugins/jquery-slimscroll/jquery.slimscroll.js"></script>
+
+    <!-- Waves Effect Plugin Js -->
+    <script src="{{asset('template/adminbsb')}}/plugins/node-waves/waves.js"></script>
+
+    <!-- Jquery CountTo Plugin Js -->
+    <script src="{{asset('template/adminbsb')}}/plugins/jquery-countto/jquery.countTo.js"></script>
+
+    <!-- Morris Plugin Js -->
+    <script src="{{asset('template/adminbsb')}}/plugins/raphael/raphael.min.js"></script>
+    <script src="{{asset('template/adminbsb')}}/plugins/morrisjs/morris.js"></script>
+
+    <!-- ChartJs -->
+    <script src="{{asset('template/adminbsb')}}/plugins/chartjs/Chart.bundle.js"></script>
+
+    <!-- Sparkline Chart Plugin Js -->
+    <script src="{{asset('template/adminbsb')}}/plugins/jquery-sparkline/jquery.sparkline.js"></script>
+
+    <!-- SweetAlert Plugin Js -->
+    <script src="{{ asset('template/adminbsb/plugins/sweetalert/sweetalert.min.js') }}"></script>
+
+    <!-- Custom Js -->
+    <script src="{{asset('template/adminbsb')}}/js/admin.js"></script>
+
+    <!-- Demo Js -->
+    <script src="{{asset('template/adminbsb')}}/js/demo.js"></script>
+    @stack('script')
+</body>
+
+</html>

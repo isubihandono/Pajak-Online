@@ -1,0 +1,62 @@
+# Created by https://www.toptal.com/developers/gitignore/api/visualstudiocode,laravel
+# Edit at https://www.toptal.com/developers/gitignore?templates=visualstudiocode,laravel
+
+### Laravel ###
+/vendor/
+node_modules/
+npm-debug.log
+yarn-error.log
+**/.DS_Store
+
+# Laravel 4 specific
+bootstrap/compiled.php
+app/storage/
+
+# Laravel 5 & Lumen specific
+public/storage
+public/hot
+
+# Laravel 5 & Lumen specific with changed public path
+public_html/storage
+public_html/hot
+
+storage/*.key
+.env
+.env.backup
+Homestead.yaml
+Homestead.json
+/.vagrant
+.phpunit.result.cache
+
+# Laravel IDE helper
+*.meta.*
+_ide_*
+
+### VisualStudioCode ###
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+### VisualStudioCode Patch ###
+# Ignore all local history of files
+.history
+.ionide
+
+# End of https://www.toptal.com/developers/gitignore/api/visualstudiocode,laravel
+
+# Files & folders to ignore by Git:
+/app/Providers/AppServiceProvider.php
+/config/session.php
+docker-compose.override.yml
+docker-compose.development.yml
+
+
+/public/js/app.js
+
+/config/app.php
+/database/migrations/
+/composer.lock
+/app/Providers/AppServiceProvider.php 

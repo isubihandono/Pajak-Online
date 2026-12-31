@@ -1,0 +1,37 @@
+- ## SP2D
+    - [Objek Pajak](/{{route}}/{{version}}/SP2D/objek-pajak)
+    - [Pembayaran](/{{route}}/{{version}}/SP2D/pembayaran)
+    - [Pelaporan](/{{route}}/{{version}}/SP2D/pelaporan)
+    - [Pelayanan](/{{route}}/{{version}}/SP2D/pelayanan)    
+- ## PBBKB
+    - [Objek Pajak](/{{route}}/{{version}}/PBBKB/objek-pajak)
+    - [Pembayaran](/{{route}}/{{version}}/PBBKB/pembayaran)
+    - [Pelaporan](/{{route}}/{{version}}/PBBKB/pelaporan)
+    - [Pelayanan](/{{route}}/{{version}}/PBBKB/pelayanan)
+- ## PAT
+    - [Objek Pajak](/{{route}}/{{version}}/PAT/objek-pajak)
+    - [Pembayaran](/{{route}}/{{version}}/PAT/pembayaran)
+- ## REKLAME
+    - [Objek Pajak](/{{route}}/{{version}}/REKLAME/objek-pajak)
+    - [Pembayaran](/{{route}}/{{version}}/REKLAME/pembayaran)
+    - [Pelayanan](/{{route}}/{{version}}/REKLAME/pelayanan)
+- ## PBB
+    - [Objek Pajak](/{{route}}/{{version}}/PBB/objek-pajak)
+    - [Pembayaran](/{{route}}/{{version}}/PBB/pembayaran)
+    - [Pelaporan](/{{route}}/{{version}}/PBB/pelaporan)
+    - [Pelayanan](/{{route}}/{{version}}/PBB/pelayanan)
+- ## BPHTB
+    - [Objek Pajak](/{{route}}/{{version}}/BPHTB/objek-pajak)
+    - [Pembayaran](/{{route}}/{{version}}/BPHTB/pembayaran)
+    - [Pelaporan](/{{route}}/{{version}}/BPHTB/pelaporan)
+    - [Pelayanan](/{{route}}/{{version}}/BPHTB/pelayanan)
+- ## PETUGAS
+    - [Pelayanan](/{{route}}/{{version}}/PETUGAS/pelayanan)
+- ## SP2D (Agam)
+    - [Store Setoran Masa](/{{route}}/{{version}}/SP2D/store-setoran-masa)
+    - [Pelayanan](/{{route}}/{{version}}/SP2D/pelayanan)
+    - [Cetak Pelaporan](/{{route}}/{{version}}/SP2D/cetak-pelaporan)
+    - [Detail Pelaporan](/{{route}}/{{version}}/SP2D/detail-pelaporan)
+    - [Store Pelaporan](/{{route}}/{{version}}/SP2D/store-pelaporan)
+    - [Update Pelaporan](/{{route}}/{{version}}/SP2D/update-pelaporan)
+    - [Delete Pelaporan](/{{route}}/{{version}}/SP2D/delete-pelaporan)

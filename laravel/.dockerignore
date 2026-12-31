@@ -1,0 +1,18 @@
+# Files & folders to ignore when building the container image
+.devcontainer/
+.idea/
+.editorconfig
+.env
+.gitlab-ci.yml
+.hadolint.yml
+docker-compose*.yml
+README.md
+Dockerfile*
+kafka
+dump/
+node_modules/
+vendor/
+storage/
+
+# Except
+!storage/**/.gitignore

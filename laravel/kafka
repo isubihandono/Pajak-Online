@@ -1,0 +1,10 @@
+apt install librdkafka-dev
+install sudo pecl install rdkafka
+add extension=rdkafka.so
+
+create topic
+/opt/bitnami/kafka/bin/kafka-topics.sh --create --zookeeper zookeeper:2181 --topic ttereadmassal --partitions 1 --replication-factor 1
+/opt/bitnami/kafka/bin/kafka-topics.sh --create --zookeeper zookeeper:2181 --topic ttecreate --partitions 1 --replication-factor 1
+
+describe topic
+/opt/bitnami/kafka/bin/kafka-topics.sh --describe --zookeeper zookeeper:2181 --topic ttereadmassal

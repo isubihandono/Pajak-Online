@@ -1,0 +1,32 @@
+{
+  "name": "kafka",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "nodemon src/index.js",
+    "test": "jest --env=node",
+    "resend-email": "nodemon --max-old-space-size=4096 src/scripts/resendemail.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "async-retry": "^1.3.1",
+    "axios": "^0.21.1",
+    "dotenv": "^8.2.0",
+    "execa": "^5.0.0",
+    "kafkajs": "^1.15.0",
+    "knex": "^0.21.15",
+    "node-schedule": "^2.0.0",
+    "oracledb": "^5.1.0",
+    "php-serialize": "^4.0.2",
+    "winston": "^3.3.3",
+    "winston-daily-rotate-file": "^4.5.0"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.6",
+    "sqlite3": "^5.0.0",
+    "jest": "^26.6.3"
+  }
+}

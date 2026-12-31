@@ -1,0 +1,10 @@
+ UAT 2019-06-12
+ ==============
+
+ Catatan Perbaikan
+ -----------------
+ 1. loader pada view detail (seragamkan tampilannya) (DONE Sebagian)
+ 2. DT server side style processing perjelas kalo lagi loading (DONE)
+ 3. Controller sesuaikan
+ 4. Buat Kode Bayar SKPD (tidak ada masapajak dan tahunpajak) tidak tergenerate sebagai INVOICE di vw_sp2d_pembayaran_lunas_new (DONE)
+ 5. 

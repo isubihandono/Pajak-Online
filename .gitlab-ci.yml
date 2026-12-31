@@ -1,0 +1,245 @@
+---
+stages:
+  #- test
+  #- package
+  #- deploy
+  - post-deploy
+
+#variables:
+#  CI_REPORTS_DIR: ".gitlab/reports"
+#  RDKAFKA_VERSION: "5.0.0"
+
+#default:
+#  image:
+#    name: registry.pusilkom.com/bapenda/php-oci8-nodejs-nginx:php7.4-nodejs14.17-oracl12.1-1.1.0
+#    entrypoint: [""]
+#  before_script:
+#    - apt-get update && apt-get -y --no-install-recommends install
+#      librdkafka-dev
+#    - docker-php-ext-install pcntl
+#    - pecl install "rdkafka-${RDKAFKA_VERSION}"
+#    - echo "extension=rdkafka.so" >> /usr/local/etc/php/conf.d/98-rdkafka.ini
+
+# Use branch pipelines template
+workflow:
+  rules:
+    - if: '$CI_COMMIT_TAG && $CI_SERVER_HOST == "gitlab.pusilkom.com"'
+    - if: '$CI_COMMIT_BRANCH && $CI_SERVER_HOST == "gitlab.pusilkom.com"'
+
+include:
+  local: .gitlab/ci/deploy.gitlab-ci.yml
+
+#laravel:hadolint:
+#  stage: test
+#  image: docker.io/hadolint/hadolint:v2.6.0-alpine
+#  before_script: []
+#  script:
+#    - mkdir -p "$CI_REPORTS_DIR"
+#    - hadolint -f sonarqube -c ./laravel/.hadolint.yml ./laravel/Dockerfile
+#      | tee "$CI_REPORTS_DIR/hadolint-sonarqube.json"
+#  artifacts:
+#    name: "$CI_JOB_NAME-$CI_COMMIT_REF_NAME"
+#    paths:
+#      - "$CI_REPORTS_DIR/hadolint-sonarqube.json"
+#    when: always
+
+#laravel:check-composer:
+#  stage: test
+#  before_script: []
+#  script:
+#    - cd laravel
+#    - composer validate --strict
+
+#laravel:test:
+#  stage: test
+#  variables:
+#    APP_NAME: "Pajak Online"
+#    APP_ENV: "local"
+#    APP_DEBUG: "true"
+#    XDEBUG_MODE: "coverage"
+#    KAFKA_LISTENERS: "INTERNAL://:29092,EXTERNAL://:9092"
+#    KAFKA_ADVERTISED_LISTENERS: "INTERNAL://kafka:29092,EXTERNAL://localhost:9092"
+#    KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT"
+#    KAFKA_INTER_BROKER_LISTENER_NAME: "INTERNAL"
+#    KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+#    KAFKA_BROKERCONNECT: kafka:29092
+#  rules:
+#    - allow_failure: true
+#  services:
+#    - name: docker.io/wurstmeister/kafka:2.12-2.2.1
+#      alias: kafka
+#    - name: docker.io/zookeeper:3.7.0
+#      alias: zookeeper
+#    - name: docker.io/obsidiandynamics/kafdrop:3.27.0
+#      alias: kafdrop
+#  script:
+#    - cd laravel
+#    - composer install --optimize-autoloader --no-interaction --no-progress
+#    - composer require --dev phpu nit/php-invoker:^2.0
+#    - cp "${DEVELOPMENT_ENV_FILE}" .env
+#    - ./vendor/bin/phpunit
+#      --coverage-text --colors=never
+#      --default-time-limit=5
+#      --enforce-time-limit
+#      --log-junit "phpunit-junit.xml"
+#  cache:
+#    key:
+#      files:
+#        - laravel/composer.lock
+#    paths:
+#      - laravel/vendor/
+#  artifacts:
+#    paths:
+#      - laravel/phpunit-junit.xml
+#    reports:
+#      junit: laravel/phpunit-junit.xml
+#    when: always
+
+#laravel:package:development:
+#  stage: package
+#  image:
+#    name: gcr.io/kaniko-project/executor:v1.6.0-debug
+#    entrypoint: [""]
+#  rules:
+#    #- if: '$CI_COMMIT_BRANCH == "development-pusilkom" && $CI_PROJECT_NAMESPACE == "bapenda"'
+#    - if: $CI_PROJECT_NAMESPACE == "bapenda"
+#  variables:
+#    IMAGE_TAG: "develop"
+#    TZ: "Asia/Jakarta"
+#  before_script:
+#    - export REGISTRY_AUTH=$(printf $REGISTRY_USERNAME:$REGISTRY_PASSWORD | base64)
+#    - printf "{\"auths\":{\"registry.pusilkom.com\":{\"auth\":\"$REGISTRY_AUTH\"}}}" > /kaniko/.docker/config.json
+#    - mkdir -p $CI_PROJECT_DIR/.gitlab/artifacts
+#  script:
+#    - /kaniko/executor
+#      --context $CI_PROJECT_DIR/laravel
+#      --dockerfile Dockerfile
+#      --single-snapshot
+#      --use-new-run
+#      --cleanup
+#      --label org.opencontainers.image.created="$(date -Iseconds)"
+#      --label org.opencontainers.image.authors="Pusat Ilmu Komputer Universitas Indonesia"
+#      --label org.opencontainers.image.url=$CI_PROJECT_URL
+#      --label org.opencontainers.image.source=$CI_REPOSITORY_URL
+#      --label org.opencontainers.image.version=$CI_COMMIT_BRANCH
+#      --label org.opencontainers.image.revision=$CI_COMMIT_SHA
+#      --label org.opencontainers.image.vendor="Pusat Ilmu Komputer Universitas Indonesia"
+#      --label org.opencontainers.image.title="Pajak Online"
+#      --label org.opencontainers.image.description="Aplikasi Web Pajak Online"
+#      --destination registry.pusilkom.com/bapenda/pajak-online-web:$IMAGE_TAG
+#      --destination registry.pusilkom.com/bapenda/pajak-online-web:$CI_COMMIT_SHORT_SHA
+#      --tarPath=$CI_PROJECT_DIR/.gitlab/artifacts/pajak-online-web-$CI_COMMIT_SHORT_SHA.tar.gz
+#  after_script:
+#    - rm /kaniko/.docker/config.json
+#    - unset REGISTRY_AUTH
+#  cache: {}
+#  dependencies: []
+#  needs:
+#    - laravel:check-composer
+#    - laravel:hadolint
+#  artifacts:
+#    name: "Pajak-Online-Web-$CI_COMMIT_SHORT_SHA-image"
+#    expire_in: 1 day
+#    paths:
+#      - .gitlab/artifacts
+
+#laravel:deploy:development:
+#  extends: .base-deploy
+#  rules:
+#    - if: '$CI_COMMIT_BRANCH == "development-pusilkom" && $CI_PROJECT_NAMESPACE == "bapenda"'
+#  variables:
+#    COMPOSE_PROJECT_NAME: bapenda-pajak-online-web
+#    DEPLOY_BASE_DIR: $DEVELOPMENT_DEPLOY_BASE_DIR
+#  script:
+#    - ln -s "${CI_PROJECT_DIR}" "${DEPLOY_BASE_DIR}/current"
+#    - cp "${DEVELOPMENT_ENV_FILE}" "${DEPLOY_BASE_DIR}/current/laravel/.env"
+#    - cp "${DEVELOPMENT_DOCKER_COMPOSE_OVERRIDE_FILE}" "${DEPLOY_BASE_DIR}/current/laravel/docker-compose.override.yml"
+#    - pushd "${DEPLOY_BASE_DIR}/current/laravel"
+#      && docker-compose -p "${COMPOSE_PROJECT_NAME}" up --no-build --detach
+#      && popd
+#  tags:
+#    - app-dev
+#  needs:
+#    - laravel:package:development
+#  environment:
+#    name: development
+#    url: http://10.119.107.255:10094
+
+push-to-upstream:development:
+  stage: post-deploy
+  image: docker.io/alpine:3.13.6
+  variables:
+    GIT_DEPTH: 0
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "development-pusilkom" && $CI_PROJECT_NAMESPACE == "bapenda"'
+  before_script:
+    - apk update && apk add openssh-client git
+    - mkdir -p ~/.ssh
+    - echo "${GITLAB_UPSTREAM_PRIVATE_KEY}" > ~/.ssh/id_ed25519
+    - chmod 0600 ~/.ssh/id_ed25519
+    - cat ~/.ssh/id_ed25519
+    - git config --global user.email "${GITLAB_UPSTREAM_EMAIL}"
+    - git config --list
+    - echo "after set git global email"
+    - echo "before ssh keyscan"
+    - touch ~/.ssh/known_hosts
+    - cat ~/.ssh/known_hosts
+    - chmod 777 ~/.ssh/known_hosts
+    - ls -al ~/.ssh/known_hosts
+    #- ssh-keyscan -H gitlab.com > ~/.ssh/known_hosts
+    #- ssh-keyscan -H gitlab.com
+    - echo "${SSH_KNOWN_HOSTS}"
+    - echo "${SSH_KNOWN_HOSTS}" > ~/.ssh/known_hosts
+    - chmod 0600 ~/.ssh/known_hosts
+    - cat ~/.ssh/known_hosts
+    - echo "after ssh key scan"
+  script:
+    - git remote add upstream-bapenda "${GITLAB_UPSTREAM_URL}"
+    - git diff
+    - git diff "origin/development-pusilkom" -- "upstream-bapenda/feature/jakrewards"
+    #- git diff "upstream-bapenda/feature/jakrewards" -- "origin/development-pusilkom"
+    #- git push --force upstream-bapenda "origin/development-pusilkom":"feature/jakrewards"
+    - git push --force upstream-bapenda "origin/development-pusilkom":"feature/jakrewards"
+    #- cat /home/git/gitlab/log/git_json.log
+
+#laravel:deploy:staging:
+#  extends: .base-deploy
+#  rules:
+#    - if: '$CI_COMMIT_BRANCH == "staging-pusilkom" && $CI_PROJECT_NAMESPACE == "bapenda"'
+#  variables:
+#    COMPOSE_PROJECT_NAME: pajak-online-web
+#    DEPLOY_BASE_DIR: /web/pajak-online-web
+#  script:
+#    - ln -s "${CI_PROJECT_DIR}" "${DEPLOY_BASE_DIR}/current"
+#    - cp "${STAGING_ENV_FILE}" "${DEPLOY_BASE_DIR}/current/laravel/.env"
+#    - cp "${STAGING_DOCKER_COMPOSE_OVERRIDE_FILE}" "${DEPLOY_BASE_DIR}/current/laravel/docker-compose.override.yml"
+#    - pushd "${DEPLOY_BASE_DIR}/current/laravel"
+#      && docker-compose -p "${COMPOSE_PROJECT_NAME}" up --build --detach
+#      && popd
+#  tags:
+#    - bapenda-dki
+#  needs:
+#    - laravel:check-composer
+#  environment:
+#    name: staging
+
+#laravel:logs:staging:
+#  stage: post-deploy
+#  rules:
+#    - if: '$CI_COMMIT_BRANCH == "staging-pusilkom" && $CI_PROJECT_NAMESPACE == "bapenda"'
+#  variables:
+#    COMPOSE_PROJECT_NAME: pajak-online-web
+#    DEPLOY_BASE_DIR: /web/pajak-online-web
+#  before_script:
+#    - mkdir -p "${CI_PROJECT_DIR}/.gitlab/logs"
+#  script:
+#    - cd "${DEPLOY_BASE_DIR}/current/laravel"
+#    - docker-compose -p "${COMPOSE_PROJECT_NAME}" logs --no-color -t
+#      | tee "${CI_PROJECT_DIR}/.gitlab/logs/pajak-online-web-staging-$(date -Iminutes).log"
+#  tags:
+#    - bapenda-dki
+#  cache: {}
+#  artifacts:
+#    expire_in: 7 days
+#    paths:
+#      - $CI_PROJECT_DIR/.gitlab/logs/*.log

@@ -1,0 +1,18 @@
+---
+.base-deploy:
+  stage: deploy
+  variables:
+    COMPOSE_IMAGE_NAME: registry.pusilkom.com/bapenda/pajak-online-web
+    COMPOSE_IMAGE_TAG: develop
+    COMPOSE_PROJECT_NAME: pajak-online-web
+    DEPLOY_BASE_DIR: /opt/bapenda/pajak-online-web
+    TZ: Asia/Jakarta
+  before_script:
+    - mkdir -p "${DEPLOY_BASE_DIR}"
+    - test -h "${DEPLOY_BASE_DIR}/current"
+      && pushd "${DEPLOY_BASE_DIR}/current/laravel"
+      && docker-compose -p "${COMPOSE_PROJECT_NAME}" down
+      && popd
+    - test -h "${DEPLOY_BASE_DIR}/current" && rm "${DEPLOY_BASE_DIR}/current"
+  cache: {}
+  dependencies: []

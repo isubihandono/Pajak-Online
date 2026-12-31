@@ -1,0 +1,2 @@
+Contoh PDF
+{{$foo}}

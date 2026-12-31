@@ -1,0 +1,8 @@
+[
+    {
+        "level": "SEVERE",
+        "message": "http:\/\/fonts.googleapis.com\/css?family=Roboto:400,300,100,700,100italic,300italic,400italic,700italic - Failed to load resource: net::ERR_CONNECTION_RESET",
+        "source": "network",
+        "timestamp": 1621733076102
+    }
+]

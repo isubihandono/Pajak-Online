@@ -1,0 +1,10 @@
+---
+ignored:
+  - DL3008
+  - DL3018
+  - DL4006
+  - SC2046
+
+trustedRegistries:
+  - docker.io
+  - registry.pusilkom.com

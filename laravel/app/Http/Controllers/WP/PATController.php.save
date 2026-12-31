@@ -1,0 +1,232 @@
+<?php
+
+namespace App\Http\Controllers\WP;
+
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use App\Model\BillPAT;
+use App\Model\CaraBayar;
+use App\Model\MBayarPajak;
+use App\Model\DBayarPajak;
+use Auth,DB,PDF;
+
+class PATController extends Controller
+{
+    public $detailPembayaran=[];
+    public $dataWp=[];
+    public $vw_bill=[];
+    public function __construct(){
+            $this->middleware('auth:web');
+    }
+
+    public function index(){
+        $user = Auth::User();
+        $title = 'Pajak Air Tanah';
+        $objects = DB::select("SELECT * FROM VW_REF_PAT WHERE
+        NO_KTP='$user->nik_npwp_nokehakiman' OR NPWP_PUSAT='$user->nik_npwp_nokehakiman'");
+        return view('wp.pat.index', compact('objects', 'user', 'title'));
+    }
+
+    public function pat_detail(Request $request){
+        $nopd=$request->nopd;
+        $object = DB::select("SELECT A.*, (SELECT B.UNITKERJA from TBL_REF_KANTOR B where B.KODEUNIT_PAT=A.UNIT_ID ) UNITKERJA from VW_REF_PAT A WHERE NOPD='$nopd'")[0];
+        return json_encode($object);
+    }
+
+    public function get_dtpembayaran(Request $request,$nopd=null){
+        $columns = array(
+            0 => 'no',
+            1 => 'nopd',
+            2 => 'bulan_skpd',
+            3 => 'tahun_skpd',
+            4 => 'vakreg',
+            5 => 'alamat_op',
+            6 => 'keterangan',
+        );
+
+        $totalPembayaran = BillPAT::with('mbayarpajak')->where('nopd', $nopd)->count();
+        $totalFiltered = $totalPembayaran;
+
+        $limit = $request->input('length');
+        $start = $request->input('start');
+        $order = $columns[$request->input('order.0.column')];
+        $dir = $request->input('order.0.dir');
+        if ($order == 'no') {
+            $order = 'nopd';
+            $dir = 'asc';
+        }
+
+        if (empty($request->input('search.value'))) {
+            $pembayarans = BillPAT::with('mbayarpajak')->where('nopd', $nopd)->orderBy('tahun_skpd', 'desc')->orderBy('bulan_skpd', 'desc')
+                ->offset($start)
+                ->limit($limit)
+                ->orderBy($order, $dir)
+                ->get();
+        } else {
+            $search = $request->input('search.value');
+            $pembayaran = BillPAT::with('mbayarpajak')->where('nopd', $nopd)->orderBy('tahun_skpd', 'desc')->orderBy('bulan_skpd', 'desc')
+            ->where(function($query) use ($search) {
+                $query->whereRaw('lower(bulan_skpd) LIKE (?)', "%{$search}%")
+                    ->orWhereRaw('lower(tahun_skpd) LIKE (?)', "%{$search}%")
+                    ->orWhereRaw('lower(vakreg) LIKE (?)', "%{$search}%")
+                    ->orWhereRaw('lower(pajak_terutang) LIKE (?)', "%{$search}%")
+                    ->orWhereRaw('lower(alamat_objek) LIKE (?)', "%{$search}%")
+                    ->orWhereRaw('lower(nopd) LIKE (?)', "%{$search}%");
+            });
+            $pembayarans = $pembayaran
+            ->offset($start)
+            ->limit($limit)
+            ->orderBy($order, $dir)
+            ->get();
+
+                $totalFiltered = count($pembayarans);
+        }
+        foreach ($pembayarans as $object) {
+            $object->pajak_terutang="Rp. ".fnumber($object->pajak_terutang);
+            if ($object->status_bayar == "SUDAH DIBAYAR") {
+                $object->keterangan =
+                '<a target="_blank" href="/wp/pat/get/bukti_pembayaran/'.$object->nopd.'/'.$object->nomor_skpd.'" title="bukti" target="_blank" class="btn btn-block btn-success"> BUKTI LUNAS
+                </a>';
+            }
+            else if($object->status_bayar == 'BELUM DIBAYAR' && !empty($object->mbayarpajak['kodebayar'])) {
+                $object->keterangan =
+                '<a target="_blank" href="/wp/pat/faktur/'.$object->nopd.'/'.$object->mbayarpajak['kodebayar'].'" title="bukti" class="btn btn-block btn-warning"> Cetak Kode Bayar
+                </a>';
+            }
+            else {
+                $object->keterangan = '<a target="_blank" href="/wp/pat/kodebayar/'.$object->nopd.'/'.$object->nomor_skpd.'" title="kodebayar" class="btn btn-block btn-primary">Buat Kode Bayar</a>';
+            }
+        }
+        $json_data = array(
+            "draw" => intval($request->input('draw')),
+            "recordsTotal" => intval($totalPembayaran),
+            "recordsFiltered" => intval($totalFiltered),
+            "data" => $pembayarans,
+        );
+        echo json_encode($json_data);
+    }
+
+    public function kodebayar($nopd,$nomor_skpd){
+        $dataWp = DB::select("SELECT A.*, (SELECT B.UNITKERJA from TBL_REF_KANTOR B where B.KODEUNIT_PAT=A.UNIT_ID ) UNITKERJA from VW_REF_PAT A WHERE NOPD='$nopd'")[0];
+
+        $detailPembayaran = DB::select("SELECT
+        NULL NPWP, a.NAMA_WP NAMA, a.ALAMAT_OP ALAMAT, '".$nomor_skpd."' NOSKPD, b.KD_REKENING, b.KD_SANKSI, b.KD_BUNGA, b.KD_DENDA
+        FROM VW_REF_PAT a LEFT JOIN VW_REF_KODE_JENIS b
+        ON a.KDJENIS = b.KD_PAJAK
+        WHERE a.VAKREG = '".$dataWp->vakreg."'")[0];
+
+        $vw_bill=DB::select("SELECT jumlah_bayar,tahun_skpd,bulan_skpd FROM VW_BILL_PAT WHERE NOMOR_SKPD='$nomor_skpd'")[0];
+
+        $carabayar = CaraBayar::where('isparent', 1)->get();
+        $detailPembayaran->jumlah_bayar=$vw_bill->jumlah_bayar;
+        // dd($dataWp,$detailPembayaran,$vw_bill);
+
+        session()->flash('success', "Kode bayar berhasil di buat!");
+        return view('wp.pat.kodebayar', compact('dataWp', 'detailPembayaran', 'carabayar', 'nopd'));
+    }
+
+    public function generateKodeBayar(Request $request, $nopd, $nomor_skpd){
+        $userid = Auth::User()->userid;
+
+        $dataWp = DB::select("SELECT A.*, (SELECT B.UNITKERJA from TBL_REF_KANTOR B where B.KODEUNIT_PAT=A.UNIT_ID ) UNITKERJA from VW_REF_PAT A WHERE NOPD='$nopd'")[0];
+
+        $detailPembayaran = DB::select("SELECT
+        NULL NPWP, a.NAMA_WP NAMA, a.ALAMAT_OP ALAMAT, '".$nomor_skpd."' NOSKPD, b.KD_REKENING, b.KD_SANKSI, b.KD_BUNGA, b.KD_DENDA
+        FROM VW_REF_PAT a LEFT JOIN VW_REF_KODE_JENIS b
+        ON a.KDJENIS = b.KD_PAJAK
+        WHERE a.VAKREG = '".$dataWp->vakreg."'")[0];
+
+        $vw_bill=DB::select("SELECT jumlah_bayar,tahun_skpd,bulan_skpd FROM VW_BILL_PAT WHERE NOMOR_SKPD='$nomor_skpd'")[0];
+
+        $carabayar = CaraBayar::where('isparent', 1)->get();
+
+        $sequenceNextId = DB::select('SELECT SEQ_M_BAYAR_PAJAK.NEXTVAL AS NEXTID FROM DUAL')[0];
+        $kodebayar=kodebayar("4");
+
+        $mbayarpajak = new MBayarPajak;
+        $mbayarpajak->bayarpajakid = $sequenceNextId->nextid;
+        $mbayarpajak->kodebayar = $kodebayar;
+        $mbayarpajak->kode = $nomor_skpd;
+        $mbayarpajak->tglpermohonan = date('Y-m-d H:i:s');
+        $mbayarpajak->userid = $userid;
+        $mbayarpajak->carabayarid = $request->bank;
+        $mbayarpajak->status = 0;
+        $mbayarpajak->sspd_input = 'WP';
+
+        if($mbayarpajak->save()) {
+            $dual_d = DB::select('SELECT SEQ_M_BAYAR_PAJAK.NEXTVAL AS NEXTID FROM DUAL')[0];
+            $dbayarpajak = new DBayarPajak;
+            $dbayarpajak->bayarpajakdetilid = $dual_d->nextid;
+            $dbayarpajak->bayarpajakid = $mbayarpajak->bayarpajakid;
+            $dbayarpajak->pajakuserid = $userid;
+            $dbayarpajak->nilai = $vw_bill->jumlah_bayar;
+            $dbayarpajak->thnpajak = $vw_bill->tahun_skpd;
+            $dbayarpajak->masapajak = $vw_bill->bulan_skpd;
+            $dbayarpajak->tanggal = date('Ymd');
+            $dbayarpajak->pokok = $vw_bill->jumlah_bayar;
+            $dbayarpajak->bunga = 0;
+            $dbayarpajak->denda = 0;
+            $dbayarpajak->sanksi = 0;
+            $dbayarpajak->nopd = $nopd;
+            $dbayarpajak->npwpd = 0;
+            $dbayarpajak->no_skpd = 0;
+            $dbayarpajak->kd_rekening = $detailPembayaran->kd_rekening;
+            $dbayarpajak->kd_bunga = $detailPembayaran->kd_bunga;
+            $dbayarpajak->kd_denda = $detailPembayaran->kd_denda;
+            $dbayarpajak->kd_sanksi = $detailPembayaran->kd_sanksi;
+            $dbayarpajak->nama_objek = $detailPembayaran->nama;
+            $dbayarpajak->alamat_objek = $detailPembayaran->alamat;
+            if ($dbayarpajak->save()) {
+                $pdf = PDF::loadView('wp.pat.invoice', compact('dataWp','dbayarpajak','mbayarpajak'));
+                // return redirect('wp/pat')
+                return $pdf->stream('invoice_preview.pdf',['Attachment'=>0]);
+            } else {
+                session()->flash('error', 'Pembayaran HOTEL gagal.');
+            }
+        }
+    }
+
+    public function getInvoice($nopd,$kodebayar){
+        $dataWp = DB::select("SELECT A.*, (SELECT B.UNITKERJA from TBL_REF_KANTOR B where B.KODEUNIT_PAT=A.UNIT_ID ) UNITKERJA from VW_REF_PAT A WHERE NOPD='$nopd'")[0];
+
+        $carabayar = CaraBayar::where('isparent', 1)->get();
+        $mbayarpajak = MBayarPajak::where('kodebayar', $kodebayar)->first();
+        $dbayarpajak = DBayarPajak::where('bayarpajakid', $mbayarpajak->bayarpajakid)->first();
+
+        return [
+            'dataWp'=>$dataWp,
+            'carabayar'=>$carabayar,
+            'mbayarpajak'=>$mbayarpajak,
+            'dbayarpajak'=>$dbayarpajak
+        ];
+    }
+
+    public function faktur($nopd, $kodebayar){
+        $dataInvoice=$this->getInvoice($nopd,$kodebayar);
+        return view('wp.pat.faktur',[
+            'dataWp'        =>$dataInvoice['dataWp'],
+            'carabayar'     =>$dataInvoice['carabayar'],
+            'mbayarpajak'   =>$dataInvoice['mbayarpajak'],
+            'dbayarpajak'   =>$dataInvoice['dbayarpajak']
+        ]);
+    }
+
+    public function cetak($nopd, $kodebayar){
+        $dataInvoice=$this->getInvoice($nopd,$kodebayar);
+        $pdf = PDF::loadView('wp.pat.invoice', [
+            'dataWp'        =>$dataInvoice['dataWp'],
+            'carabayar'     =>$dataInvoice['carabayar'],
+            'mbayarpajak'   =>$dataInvoice['mbayarpajak'],
+            'dbayarpajak'   =>$dataInvoice['dbayarpajak']
+        ]);
+        return $pdf->stream('invoice_preview.pdf',['Attachment'=>0]);
+    }
+
+    public function buktibayar($nopd,$nomor_skpd) {
+        $dataWp = DB::select("SELECT A.*, (SELECT B.UNITKERJA from TBL_REF_KANTOR B where B.KODEUNIT_PAT=A.UNIT_ID ) UNITKERJA from VW_REF_PAT A WHERE NOPD='$nopd'")[0];
+        $buktibayar=DB::select("SELECT jumlah_bayar,tahun_skpd,bulan_skpd FROM VW_BILL_PAT WHERE NOMOR_SKPD='$nomor_skpd'")[0];
+        // dd($dataWp,$buktibayar);
+        $pdf = PDF::loadView('wp.pat.bukti_pembayaran', compact('dataWp','buktibayar', 'nomor_skpd'));
+        return $pdf->stream('bukti_pembayaran.pdf');
+    }
+}
